@@ -1,0 +1,27 @@
+[package]
+name = "t3-tauri-shell"
+version = "0.1.13"
+description = "Tauri shell for the T3 Code web UI, backed by a separately running official T3 server"
+edition = "2021"
+publish = false
+
+[lib]
+name = "t3_tauri_shell_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+tauri-plugin-opener = "2"
+tauri-plugin-window-state = "2"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+url = "2"
+
+[profile.release]
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true

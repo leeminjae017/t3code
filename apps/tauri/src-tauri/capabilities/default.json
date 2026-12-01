@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "default",
+  "description": "Local connect page only. The remote T3 web UI gets no Tauri IPC access.",
+  "windows": ["main"],
+  "permissions": ["core:default", "opener:default"]
+}
