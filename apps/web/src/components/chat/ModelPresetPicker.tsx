@@ -24,7 +24,7 @@ import type { ModelEsque } from "./providerIconUtils";
 const BRAND_ICON = { openai: OpenAI, antigravity: AntigravityIcon, claude: ClaudeAI } as const;
 /** Rail color per brand; the active label mixes it toward the text color. */
 const BRAND_COLOR: Record<ModelPresetBrand, string> = {
-  openai: "[--preset-color:var(--foreground)]",
+  openai: "[--preset-color:#000] dark:[--preset-color:#fff]",
   antigravity: "[--preset-color:#0075ef] dark:[--preset-color:#8abcff]",
   claude: "[--preset-color:#f56326] dark:[--preset-color:#ffa47c]",
 };
@@ -44,15 +44,15 @@ function PresetLabel({ preset, iconClassName }: { preset: ModelPreset; iconClass
   const m = useMessages();
   const BrandIcon = BRAND_ICON[preset.brand];
   return (
-    <>
-      <BrandIcon aria-hidden className={iconClassName} />
-      <span>
+    <span className="flex min-w-0 items-center gap-1.5">
+      <BrandIcon aria-hidden data-composer-control-icon className={iconClassName} />
+      <span className="truncate">
         {preset.title}{" "}
         <span className="font-normal opacity-60">
           {m(MODEL_PRESET_LEVEL_LABEL[preset.option.value]!)}
         </span>
       </span>
-    </>
+    </span>
   );
 }
 
@@ -168,7 +168,7 @@ export function ModelPresetPicker(props: ModelPresetPickerProps) {
             size={props.size ?? "sm"}
             disabled={props.disabled}
             data-chat-provider-model-picker="true"
-            className="min-w-0 shrink gap-1 hover:bg-black/6 data-popup-open:bg-black/6 dark:hover:bg-white/6 dark:data-popup-open:bg-white/6"
+            className="min-w-0 shrink gap-1 text-sm sm:text-sm hover:bg-black/6 data-popup-open:bg-black/6 dark:hover:bg-white/6 dark:data-popup-open:bg-white/6"
           />
         }
       >
@@ -233,7 +233,7 @@ export function ModelPresetPicker(props: ModelPresetPickerProps) {
             ))}
           </div>
           <div className="relative my-2.5 h-6.75 touch-none rounded-full [--edge:max(0px,calc(100%/14-22px))] has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-(--preset-color)">
-            <div className="absolute inset-y-0 inset-x-(--edge) rounded-full bg-muted" />
+            <div className="absolute inset-y-0 inset-x-(--edge) rounded-full bg-black/6 dark:bg-white/10" />
             <div
               className="relative left-(--edge) h-full rounded-full bg-(--preset-color)"
               style={{ width: fill }}
@@ -247,7 +247,7 @@ export function ModelPresetPicker(props: ModelPresetPickerProps) {
                       ? "-my-0.75 h-8.25 w-[min(100%,44px)] rounded-full bg-white shadow-md ring-1 ring-black/5 max-sm:h-7.75"
                       : "size-1.25 rounded-full",
                     index < shown && "bg-white/80 dark:bg-black/40",
-                    index > shown && "bg-muted-foreground/45",
+                    index > shown && "bg-black/20 dark:bg-white/25",
                   )}
                 />
               ))}
