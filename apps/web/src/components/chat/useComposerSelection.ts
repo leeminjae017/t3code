@@ -30,6 +30,7 @@ import {
   useComposerDraftStore,
 } from "../../composerDraftStore";
 import { cancelHeldComposerSend } from "./preparingComposerImages";
+import { applyModelPreset, type ModelPresetOption } from "./modelPresets";
 import {
   getStartedThreadModelChangeBlockReason,
   deriveLockedProvider,
@@ -134,8 +135,9 @@ export function useComposerSelection(input: ComposerSelectionInput) {
   const onProviderModelSelect = (
     instanceId: ProviderInstanceId,
     model: string,
-    options?: { focusComposer?: boolean },
+    options?: { focusComposer?: boolean; preset?: ModelPresetOption },
   ) => {
+    const preset = options?.preset;
     if (!activeThread) return;
     cancelHeldComposerSend(composerTargetKey(composerDraftTarget));
     const entry = providerStatuses.find((snapshot) => snapshot.instanceId === instanceId);
@@ -180,6 +182,8 @@ export function useComposerSelection(input: ComposerSelectionInput) {
           activeThread.modelSelection.model === model,
       },
     );
+    // A preset names an exact model; never apply its option to a substitute.
+    if (preset && resolvedModel !== model) return;
     const storedDraft = useComposerDraftStore.getState().getComposerDraft(composerDraftTarget);
     const draft = draftModelSelectionApplies(storedDraft, threadHasStarted(activeThread))
       ? storedDraft
@@ -190,9 +194,14 @@ export function useComposerSelection(input: ComposerSelectionInput) {
       activeThread.modelSelection.instanceId;
     const shownSelection =
       draft?.modelSelectionByProvider[shownInstanceId] ?? activeThread.modelSelection;
+    const showsPickedModel =
+      instanceId === shownInstanceId &&
+      shownSelection.instanceId === instanceId &&
+      shownSelection.model === resolvedModel;
     if (
       !resolvedModel ||
-      (instanceId === shownInstanceId &&
+      (!preset &&
+        instanceId === shownInstanceId &&
         shownSelection.instanceId === instanceId &&
         shownSelection.model === resolvedModel)
     ) {
@@ -217,8 +226,14 @@ export function useComposerSelection(input: ComposerSelectionInput) {
             )
           ? threadSelection.options
           : undefined;
-    const nextModelSelection: ModelSelection =
-      pickOptions !== undefined && pickOptions.length > 0
+    const nextModelSelection: ModelSelection = preset
+      ? applyModelPreset(
+          instanceId,
+          resolvedModel,
+          showsPickedModel ? (shownSelection.options ?? pickOptions) : pickOptions,
+          preset,
+        )
+      : pickOptions !== undefined && pickOptions.length > 0
         ? { instanceId, model: resolvedModel, options: [...pickOptions] }
         : { instanceId, model: resolvedModel };
     const modelChangeBlockReason = getStartedThreadModelChangeBlockReason({

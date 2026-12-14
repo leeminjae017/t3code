@@ -11,6 +11,8 @@ import { focusRequestedPermission, useComposerMenuProps } from "./composerEventS
 import { ComposerPrimaryActions } from "./ComposerPrimaryActions";
 import { resolveModelPickerSelectedModel } from "./ModelPickerContent";
 import { ProviderModelPicker } from "./ProviderModelPicker";
+import { ModelPresetPicker } from "./ModelPresetPicker";
+import type { ModelPresetOption } from "./modelPresets";
 import { resolveRuntimeModeOption } from "./runtimeModeConfig";
 import { useComposerMenuState } from "./useComposerMenuState";
 import {
@@ -291,10 +293,30 @@ export function ComposerModelPicker({
   readonly onProviderModelSelect: (
     instanceId: ProviderInstanceId,
     model: string,
-    options?: { focusComposer?: boolean },
+    options?: { focusComposer?: boolean; preset?: ModelPresetOption },
   ) => void;
 }) {
   const { instanceEntries, modelOptionsByInstance } = pickerProps;
+  // Presets cover single-model picks; the full picker takes over while open or choosing several.
+  if (!pickerProps.open && multipleModelSelections === null) {
+    return (
+      <ModelPresetPicker
+        selectedModelSelection={selectedModelSelection}
+        instanceEntries={instanceEntries}
+        modelOptionsByInstance={modelOptionsByInstance}
+        lockedProvider={pickerProps.lockedProvider}
+        lockedContinuationGroupKey={pickerProps.lockedContinuationGroupKey}
+        disabled={pickerProps.disabled}
+        popupAlign={pickerProps.popupAlign}
+        getModelDisabledReason={pickerProps.getModelDisabledReason}
+        onPresetSelect={(instanceId, model, preset) => {
+          onMultipleModelSelectionsChange(null);
+          onProviderModelSelect(instanceId, model, { preset });
+        }}
+        onOpenFullPicker={() => pickerProps.onOpenChange?.(true)}
+      />
+    );
+  }
   const toggleModel = (instanceId: ProviderInstanceId, model: string) => {
     const current = multipleModelSelections ?? [selectedModelSelection];
     const matchesModel = (selection: ModelSelection) => {

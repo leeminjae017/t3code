@@ -1,0 +1,229 @@
+/* Model preset rail (ModelPresetPicker.tsx). Light by default; `.dark` on <html> switches it. */
+.mp-trigger,
+.model-preset {
+  --mp-ink: #171920;
+  --mp-soft: #5c6272;
+  --mp-line: #15204417;
+  --mp-track: #edf0f7;
+  --mp-blue: #0075ef;
+  --mp-orange: #f56326;
+  --mp-neutral: #000;
+  --mp-dot: #a0abc0;
+  --mp-past: #ffffffc9;
+  --mp-hover: rgb(0 0 0 / 0.06);
+}
+.dark .mp-trigger,
+.dark .model-preset {
+  --mp-ink: #fafafa;
+  --mp-soft: #aaa;
+  --mp-line: #ffffff15;
+  --mp-track: #333;
+  --mp-blue: #8abcff;
+  --mp-orange: #ffa47c;
+  --mp-neutral: #eee;
+  --mp-dot: #777;
+  --mp-past: #303034;
+  --mp-hover: rgb(255 255 255 / 0.06);
+}
+
+.mp-trigger {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 20px;
+  font-size: 12px;
+  line-height: 18px;
+  white-space: nowrap;
+  color: var(--mp-ink);
+  background: transparent;
+  transition: background-color 0.12s;
+}
+.mp-trigger:hover:not(:disabled),
+.mp-trigger.mp-open {
+  background: var(--mp-hover);
+}
+.mp-trigger:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.mp-chevron {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0.6;
+  transition: transform 0.15s;
+}
+.mp-open .mp-chevron {
+  transform: rotate(180deg);
+}
+.mp-logo {
+  width: 1.1em;
+  height: 1.1em;
+  margin-right: 0.25em;
+  vertical-align: -0.2em;
+  display: inline-block;
+}
+.mp-trigger em,
+.model-preset em {
+  font-style: normal;
+  opacity: 0.63;
+  font-weight: 450;
+}
+
+.model-preset {
+  position: relative;
+  box-sizing: border-box;
+  width: min(470px, calc(100vw - 16px));
+  padding: 14px 14px 12px;
+  color: var(--mp-ink);
+  font: 13px -apple-system, BlinkMacSystemFont, sans-serif;
+}
+.model-preset button {
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.model-preset button:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.mp-more {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  padding: 2px 6px !important;
+  font-size: 16px !important;
+  color: var(--mp-soft) !important;
+}
+.model-preset header {
+  text-align: center;
+  font-size: 17px;
+  font-weight: 550;
+  letter-spacing: -0.35px;
+  margin-bottom: 14px;
+}
+.model-preset nav,
+.model-preset footer {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  text-align: center;
+  color: var(--mp-soft);
+  font-size: 11px;
+}
+.model-preset nav span {
+  font-size: 10px;
+  color: var(--mp-ink);
+  opacity: 0.55;
+}
+.model-preset nav span + span {
+  border-left: 1px solid var(--mp-line);
+}
+.model-preset nav span.mp-active {
+  color: color-mix(in srgb, var(--mp-c) 76%, var(--mp-ink));
+  opacity: 1;
+}
+.mp-rail {
+  position: relative;
+  --mp-edge: max(0px, calc(100% / 14 - 22px));
+  height: 27px;
+  margin: 10px 0;
+  border-radius: 30px;
+  touch-action: none;
+}
+.mp-rail::before {
+  content: "";
+  position: absolute;
+  inset: 0 var(--mp-edge);
+  border-radius: 30px;
+  background: var(--mp-track);
+}
+.mp-fill {
+  position: relative;
+  left: var(--mp-edge);
+  height: 100%;
+  border-radius: 30px;
+  background: var(--mp-c);
+}
+.mp-dots {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  place-items: center;
+}
+.mp-dots i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--mp-dot);
+}
+.mp-dots i.mp-past {
+  background: var(--mp-past);
+}
+.mp-dots i.mp-on {
+  width: min(100%, 44px);
+  height: 33px;
+  margin: -3px 0;
+  border-radius: 22px;
+  background: white;
+  box-shadow: 0 1px 5px #0003, 0 0 0 1px #0000000c;
+}
+.mp-rail input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: grab;
+  appearance: none;
+}
+.mp-rail input::-webkit-slider-thumb {
+  appearance: none;
+  width: 14.2857%;
+  height: 28px;
+}
+.mp-rail input:active {
+  cursor: grabbing;
+}
+.mp-rail:has(:focus-visible) {
+  outline: 2px solid var(--mp-c);
+  outline-offset: 4px;
+}
+.model-preset footer {
+  line-height: 16px;
+}
+.model-preset footer button {
+  white-space: nowrap;
+}
+.model-preset footer button.mp-active,
+.model-preset footer button:hover:not(:disabled) {
+  color: color-mix(in srgb, var(--mp-c) 76%, var(--mp-ink));
+  font-weight: 600;
+}
+@media (max-width: 560px) {
+  .model-preset {
+    padding-inline: 8px;
+  }
+  .model-preset nav,
+  .model-preset footer {
+    font-size: clamp(9px, 2.5vw, 11px);
+  }
+  .model-preset footer button:nth-child(2) {
+    letter-spacing: -0.35px;
+  }
+  .mp-dots i.mp-on {
+    height: 31px;
+    margin: -2px 0;
+  }
+}
