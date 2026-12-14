@@ -404,6 +404,7 @@ import { useIncrementalTimelineEntries } from "../hooks/useIncrementalTimelineEn
 import { useRightPanelSurfaceClose } from "../hooks/useRightPanelSurfaceClose";
 import { ComposerBannerStack, type ComposerBannerStackItem } from "./chat/ComposerBannerStack";
 import { modelFallbackBannerItem } from "./chat/ComposerUsageLimits";
+import { ComposerUsageRings } from "./chat/ComposerUsageRings";
 import { ComposerSurface } from "./chat/ComposerSurface";
 import { resolveThreadSyncPhase } from "../threadSync";
 import { hasAvailableCompactionProvider } from "./chat/compaction.logic";
@@ -4539,6 +4540,16 @@ export default function ChatView(props: ChatViewProps) {
                                       : undefined
                                   }
                                   availableEnvironments={logicalProjectEnvironments}
+                                  usage={
+                                    <ComposerUsageRings
+                                      providerInstanceId={activeProviderInstanceId}
+                                      model={activeUsageModel}
+                                      providers={providerStatuses}
+                                      sources={
+                                        serverConfig?.usageLimitSources ?? EMPTY_USAGE_LIMIT_SOURCES
+                                      }
+                                    />
+                                  }
                                   {...(isServerThread
                                     ? {}
                                     : {
@@ -4557,6 +4568,7 @@ export default function ChatView(props: ChatViewProps) {
                                             )}
                                             cwd={gitCwd}
                                             onRuntimeModeChange={handleRuntimeModeChangeStable}
+                                            align="start"
                                           />
                                         ),
                                       })}

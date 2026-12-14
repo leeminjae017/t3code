@@ -21,6 +21,7 @@ import {
   resolveRuntimeModeOptions,
   runtimeModeConfig,
 } from "./chat/runtimeModeConfig";
+import { cn } from "~/lib/utils";
 import { ComposerContextLabel } from "./ComposerContextLabel";
 import { Menu, MenuPopup, MenuTrigger } from "./ui/menu";
 import { SharedTooltipTrigger } from "./ui/shared-tooltip";
@@ -33,6 +34,8 @@ export function ComposerContextPermissions(props: {
   instanceId: ProviderInstanceId | undefined;
   cwd: string | null;
   onRuntimeModeChange: (mode: RuntimeMode) => void;
+  /** "start" keeps it with the controls before it instead of pushing it to the far end. */
+  align?: "start" | "end";
 }) {
   const gt = useGT();
   const messages = useMessages();
@@ -63,7 +66,7 @@ export function ComposerContextPermissions(props: {
             render={
               <ComposerControl
                 size="xs"
-                className="ms-auto min-w-0 shrink-0"
+                className={cn("min-w-0 shrink-0", props.align !== "start" && "ms-auto")}
                 aria-label={gt`Permissions: ${{ label }}`}
                 data-composer-context-control
               />

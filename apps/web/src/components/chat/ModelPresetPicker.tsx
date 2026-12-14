@@ -271,7 +271,7 @@ export function ModelPresetPicker(props: ModelPresetPickerProps) {
               }}
             />
           </div>
-          <div className="grid grid-cols-7 text-center text-2xs leading-4 text-muted-foreground max-sm:text-3xs">
+          <div className="grid grid-cols-7 text-center text-2xs leading-4 text-muted-foreground/65 max-sm:text-3xs">
             {MODEL_PRESETS.map((preset, index) => (
               <button
                 key={`${preset.model}:${preset.option.value}`}

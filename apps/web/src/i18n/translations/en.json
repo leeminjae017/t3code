@@ -23128,5 +23128,16 @@
   "3b919737f4b76c8e": "Unavailable",
   "2e428a61d9a8d48b": "Low",
   "e013e361c38a9916": "Medium",
-  "8c00d10de59501b4": "High"
+  "8c00d10de59501b4": "High",
+  "07d2c7953b64b804": "5h",
+  "6906b4749932556c": "Weekly",
+  "7df9a15d5c530b28": "Almost at the limit",
+  "08effbfe84c7a830": [["points"], " points ahead of pace"],
+  "2426edb3f5e6acc9": [["points"], " points of headroom"],
+  "fbeeba2228528131": "5-hour limit",
+  "1ab673a0ed313801": "Weekly limit",
+  "b334cdd2c23630d6": ["Usage: ", ["session"], "% of 5 hours, ", ["weekly"], "% of the week"],
+  "6e8078ed3184a92d": ["Usage: ", ["session"], "% of 5 hours"],
+  "e9f72ae480698711": ["Usage: ", ["weekly"], "% of the week"],
+  "625daf605b53126d": "View all →"
 }
