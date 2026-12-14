@@ -8,12 +8,12 @@ import type {
 import { collectProviderUsageLimits, paceRemainingPercent } from "@t3tools/shared/usageLimits";
 import { limitsNotice } from "@t3tools/shared/usageLimitsCopy";
 import { Link } from "@tanstack/react-router";
-import { T, useGT, useMessages } from "gt-react";
+import { T, useGT, useLocale, useMessages } from "gt-react";
 import { useState } from "react";
 
 import { cn } from "~/lib/utils";
 import { usePrimarySettings } from "../../hooks/useSettings";
-import { formatUpcomingTimestamp } from "../../timestampFormat";
+import { resolveHour12 } from "../../timestampFormat";
 import { providerClients } from "../settings/providerDriverMeta";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
 import { ComposerContextLabel } from "../ComposerContextLabel";
@@ -34,6 +34,29 @@ const BAR_FILL: Record<Tone, string> = { used: "bg-info", ahead: "bg-warning", f
 
 function usedOf(window: ServerProviderUsageWindow) {
   return Math.round(Math.max(0, Math.min(100, window.usedPercent)));
+}
+
+/** Words that name the provider or the kind of sign-in rather than the tier, as in "Claude Pro Subscription". */
+const PLAN_NOISE =
+  /\b(?:anthropic|claude|openai|chatgpt|google|gemini|antigravity|subscription|account|plan)\b/gi;
+
+/** The tier in a plan name ("Pro" from "Claude Pro Subscription"), or null when nothing is left. */
+export function planTier(plan: string | undefined): string | null {
+  const tier = plan?.replace(PLAN_NOISE, " ").replace(/\s+/g, " ").trim();
+  return tier ? tier : null;
+}
+
+/** The reset time in the UI language: the time alone today, with the weekday after that. */
+function formatReset(resetsAt: string, now: number, locale: string, hour12: boolean) {
+  const date = new Date(resetsAt);
+  if (Number.isNaN(date.getTime())) return null;
+  const today = new Date(now).toDateString() === date.toDateString();
+  return new Intl.DateTimeFormat(locale, {
+    ...(today ? {} : { weekday: "short" }),
+    hour: "numeric",
+    minute: "2-digit",
+    hour12,
+  }).format(date);
 }
 
 /** Where use would be if it kept pace with the window, from 0 to 100; null without a reset time. */
@@ -127,13 +150,13 @@ function WindowRow({
   readonly now: number;
 }) {
   const gt = useGT();
-  const messages = useMessages();
+  const locale = useLocale();
   const timestampFormat = usePrimarySettings((settings) => settings.timestampFormat);
   const used = usedOf(window);
   const expected = expectedOf(window, now);
   const tone = toneOf(window, now);
   const resetsAt = window.resetsAt
-    ? formatUpcomingTimestamp(window.resetsAt, timestampFormat, now, undefined, messages)
+    ? formatReset(window.resetsAt, now, locale, resolveHour12(timestampFormat))
     : null;
   const gap = expected === null ? null : used - expected;
   return (
@@ -247,6 +270,7 @@ export function ComposerUsageRings(props: {
             const notice = limitsNotice(account.limits, messages);
             const provider = providerClients.get(account.driver)?.label ?? String(account.driver);
             const windows = windowsOf(account, props.model);
+            const tier = planTier(account.plan);
             return (
               <section
                 key={account.id}
@@ -254,7 +278,7 @@ export function ComposerUsageRings(props: {
               >
                 <div className="mb-1 flex items-baseline justify-between gap-3 text-sm">
                   <span className="min-w-0 truncate text-muted-foreground">
-                    {account.plan ? `${provider} · ${account.plan}` : provider}
+                    {tier ? gt`${{ provider }} · ${{ plan: tier }} plan` : provider}
                   </span>
                   {index === 0 ? (
                     <Link

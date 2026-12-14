@@ -25085,5 +25085,6 @@
   "b334cdd2c23630d6": ["Usage: ", ["session"], "% of 5 hours, ", ["weekly"], "% of the week"],
   "6e8078ed3184a92d": ["Usage: ", ["session"], "% of 5 hours"],
   "e9f72ae480698711": ["Usage: ", ["weekly"], "% of the week"],
-  "625daf605b53126d": "View all →"
+  "625daf605b53126d": "View all →",
+  "d97a920e4bc25907": [["provider"], " · ", ["plan"], " plan"]
 }
