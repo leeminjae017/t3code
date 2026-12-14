@@ -1,10 +1,13 @@
 import type { ModelSelection, ProviderInstanceId } from "@t3tools/contracts";
-import { type CSSProperties, useMemo, useState } from "react";
+import { T, useGT, useMessages } from "gt-react";
+import { ChevronDownIcon, EllipsisIcon } from "lucide-react";
+import { type CSSProperties, useState } from "react";
 
 import { cn } from "~/lib/utils";
 import type { ProviderInstanceEntry } from "../../providerInstances";
 import { AntigravityIcon, ClaudeAI, OpenAI } from "../Icons";
 import { Popover, PopoverPopup, PopoverTrigger } from "../ui/popover";
+import { ComposerControl, type ComposerControlSize } from "./ComposerControl";
 import { useComposerMenuProps } from "./composerEventScope";
 import {
   MODEL_PRESETS,
@@ -17,22 +20,38 @@ import {
   modelPresetGroupIndex,
 } from "./modelPresets";
 import type { ModelEsque } from "./providerIconUtils";
-import "./ModelPresetPicker.css";
 
 const BRAND_ICON = { openai: OpenAI, antigravity: AntigravityIcon, claude: ClaudeAI } as const;
+/** Rail color per brand; the active label mixes it toward the text color. */
 const BRAND_COLOR: Record<ModelPresetBrand, string> = {
-  openai: "var(--mp-neutral)",
-  antigravity: "var(--mp-blue)",
-  claude: "var(--mp-orange)",
+  openai: "[--preset-color:var(--foreground)]",
+  antigravity: "[--preset-color:#0075ef] dark:[--preset-color:#8abcff]",
+  claude: "[--preset-color:#f56326] dark:[--preset-color:#ffa47c]",
 };
 const LAST = MODEL_PRESETS.length - 1;
+const RAIL_KEYS = new Set([
+  "ArrowLeft",
+  "ArrowRight",
+  "ArrowUp",
+  "ArrowDown",
+  "Home",
+  "End",
+  "PageUp",
+  "PageDown",
+]);
 
-function PresetLabel({ preset }: { preset: ModelPreset }) {
+function PresetLabel({ preset, iconClassName }: { preset: ModelPreset; iconClassName: string }) {
+  const m = useMessages();
   const BrandIcon = BRAND_ICON[preset.brand];
   return (
     <>
-      <BrandIcon className="mp-logo" aria-hidden />
-      {preset.title} <em>{MODEL_PRESET_LEVEL_LABEL[preset.option.value]}</em>
+      <BrandIcon aria-hidden className={iconClassName} />
+      <span>
+        {preset.title}{" "}
+        <span className="font-normal opacity-60">
+          {m(MODEL_PRESET_LEVEL_LABEL[preset.option.value]!)}
+        </span>
+      </span>
     </>
   );
 }
@@ -44,6 +63,7 @@ export interface ModelPresetPickerProps {
   readonly lockedProvider: string | null;
   readonly lockedContinuationGroupKey?: string | null | undefined;
   readonly disabled?: boolean | undefined;
+  readonly size?: ComposerControlSize | undefined;
   readonly popupAlign?: "start" | "end" | undefined;
   readonly getModelDisabledReason?:
     | ((instanceId: ProviderInstanceId, model: string) => string | null)
@@ -59,46 +79,45 @@ export interface ModelPresetPickerProps {
 
 /**
  * A rail of fixed model + effort presets that stands in for the composer's model picker.
- * The full picker stays one click away (••• or Shift+click).
+ * The full picker stays one click away (the ellipsis, or Shift+click on the trigger).
  */
 export function ModelPresetPicker(props: ModelPresetPickerProps) {
+  const gt = useGT();
+  const m = useMessages();
   const composerFloatingLayerProps = useComposerMenuProps();
   const [open, setOpen] = useState(false);
   const current = props.selectedModelSelection;
   const active = findActiveModelPreset(current);
-  const start = active >= 0 ? active : Math.max(0, MODEL_PRESETS.findIndex((row) => row.model === current.model));
+  const start =
+    active >= 0
+      ? active
+      : Math.max(
+          0,
+          MODEL_PRESETS.findIndex((row) => row.model === current.model),
+        );
   const [shown, setShown] = useState(start);
 
   // The instance each preset would use: the current one when it serves the preset, else the first that does.
-  const entries = useMemo(
-    () =>
-      MODEL_PRESETS.map((row) =>
-        props.instanceEntries
-          .filter(
-            (entry) =>
-              entry.driverKind === row.driverKind &&
-              (!props.lockedProvider ||
-                (props.lockedProvider === row.driverKind &&
-                  (!props.lockedContinuationGroupKey ||
-                    entry.continuationGroupKey === props.lockedContinuationGroupKey))) &&
-              props.modelOptionsByInstance
-                .get(entry.instanceId)
-                ?.some((model) => model.slug === row.model && !model.isUnavailable) === true &&
-              !props.getModelDisabledReason?.(entry.instanceId, row.model),
-          )
-          .toSorted(
-            (a, b) =>
-              Number(b.instanceId === current.instanceId) - Number(a.instanceId === current.instanceId),
-          )[0],
-      ),
-    [
-      props.instanceEntries,
-      props.lockedProvider,
-      props.lockedContinuationGroupKey,
-      props.modelOptionsByInstance,
-      props.getModelDisabledReason,
-      current.instanceId,
-    ],
+  const entries = MODEL_PRESETS.map(
+    (row) =>
+      props.instanceEntries
+        .filter(
+          (entry) =>
+            entry.driverKind === row.driverKind &&
+            (!props.lockedProvider ||
+              (props.lockedProvider === row.driverKind &&
+                (!props.lockedContinuationGroupKey ||
+                  entry.continuationGroupKey === props.lockedContinuationGroupKey))) &&
+            props.modelOptionsByInstance
+              .get(entry.instanceId)
+              ?.some((model) => model.slug === row.model && !model.isUnavailable) === true &&
+            !props.getModelDisabledReason?.(entry.instanceId, row.model),
+        )
+        .toSorted(
+          (a, b) =>
+            Number(b.instanceId === current.instanceId) -
+            Number(a.instanceId === current.instanceId),
+        )[0],
   );
 
   const currentModelName =
@@ -126,9 +145,10 @@ export function ModelPresetPicker(props: ModelPresetPickerProps) {
     shown === 0
       ? "0px"
       : shown === LAST
-        ? "calc(100% - 2 * var(--mp-edge))"
-        : `calc(${((shown + 0.5) * 100) / MODEL_PRESETS.length}% - var(--mp-edge))`;
+        ? "calc(100% - 2 * var(--edge))"
+        : `calc(${((shown + 0.5) * 100) / MODEL_PRESETS.length}% - var(--edge))`;
   const activePreset = active >= 0 ? MODEL_PRESETS[active] : undefined;
+  const shownGroup = modelPresetGroupIndex(shown);
 
   return (
     <Popover
@@ -143,14 +163,28 @@ export function ModelPresetPicker(props: ModelPresetPickerProps) {
       }}
     >
       <PopoverTrigger
-        disabled={props.disabled}
-        className={cn("mp-trigger", open && "mp-open")}
-        title="모델 프리셋 · Shift+클릭으로 전체 모델 목록"
+        render={
+          <ComposerControl
+            size={props.size ?? "sm"}
+            disabled={props.disabled}
+            data-chat-provider-model-picker="true"
+            className="min-w-0 shrink gap-1 hover:bg-black/6 data-popup-open:bg-black/6 dark:hover:bg-white/6 dark:data-popup-open:bg-white/6"
+          />
+        }
       >
-        {activePreset ? <PresetLabel preset={activePreset} /> : currentModelName}
-        <svg className="mp-chevron" viewBox="0 0 24 24" aria-hidden>
-          <path d="m6 9 6 6 6-6" />
-        </svg>
+        {activePreset ? (
+          <PresetLabel preset={activePreset} iconClassName="size-4" />
+        ) : (
+          <span className="truncate">{currentModelName}</span>
+        )}
+        <ChevronDownIcon
+          aria-hidden
+          data-composer-control-chevron
+          className={cn(
+            "size-3.5 opacity-60 transition-transform duration-150",
+            open && "rotate-180",
+          )}
+        />
       </PopoverTrigger>
       <PopoverPopup
         {...composerFloatingLayerProps}
@@ -160,79 +194,101 @@ export function ModelPresetPicker(props: ModelPresetPickerProps) {
         initialFocus={false}
       >
         <div
-          className="model-preset"
           role="group"
-          aria-label="모델 프리셋"
-          style={{ "--mp-c": BRAND_COLOR[row.brand] } as CSSProperties}
+          aria-label={gt`Model presets`}
+          className={cn(
+            "relative w-[min(470px,calc(100vw-16px))] px-3.5 pt-3.5 pb-3 text-sm text-foreground max-sm:px-2",
+            "[--preset-active:color-mix(in_srgb,var(--preset-color)_76%,var(--foreground))]",
+            BRAND_COLOR[row.brand],
+          )}
         >
           <button
             type="button"
-            className="mp-more"
-            title="전체 모델 목록"
-            aria-label="전체 모델 목록"
+            aria-label={gt`All models`}
+            className="absolute top-2.5 right-2.5 rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-foreground"
             onClick={openFullPicker}
           >
-            •••
+            <EllipsisIcon aria-hidden className="size-4" />
           </button>
-          <header>
-            <PresetLabel preset={row} />
-            {entries[shown] ? null : " · 사용 불가"}
-          </header>
-          <nav>
+          <div className="mb-3.5 flex items-center justify-center gap-1.5 text-lg font-semibold tracking-tight">
+            <PresetLabel preset={row} iconClassName="size-[1.1em]" />
+            {entries[shown] ? null : (
+              <span className="font-normal text-muted-foreground">
+                <T context="a model preset that cannot be selected">Unavailable</T>
+              </span>
+            )}
+          </div>
+          <div className="grid grid-cols-7 text-center text-3xs">
             {MODEL_PRESET_GROUPS.map((group, index) => (
               <span
-                key={index}
-                className={cn(modelPresetGroupIndex(shown) === index && "mp-active")}
-                style={{ gridColumn: `span ${group.span}` }}
+                key={group.id}
+                className={cn(
+                  index > 0 && "border-l border-border",
+                  shownGroup === index ? "text-(--preset-active)" : "opacity-55",
+                )}
+                style={{ gridColumn: `span ${group.span}` } satisfies CSSProperties}
               >
                 {group.label}
               </span>
             ))}
-          </nav>
-          <div className="mp-rail">
-            <div className="mp-fill" style={{ width: fill }} />
-            <div className="mp-dots">
-              {MODEL_PRESETS.map((_, index) => (
-                <i
-                  key={index}
-                  className={cn(index < shown && "mp-past", index === shown && "mp-on")}
+          </div>
+          <div className="relative my-2.5 h-6.75 touch-none rounded-full [--edge:max(0px,calc(100%/14-22px))] has-focus-visible:ring-2 has-focus-visible:ring-inset has-focus-visible:ring-(--preset-color)">
+            <div className="absolute inset-y-0 inset-x-(--edge) rounded-full bg-muted" />
+            <div
+              className="relative left-(--edge) h-full rounded-full bg-(--preset-color)"
+              style={{ width: fill }}
+            />
+            <div className="absolute inset-0 grid grid-cols-7 place-items-center">
+              {MODEL_PRESETS.map((preset, index) => (
+                <span
+                  key={`${preset.model}:${preset.option.value}`}
+                  className={cn(
+                    index === shown
+                      ? "-my-0.75 h-8.25 w-[min(100%,44px)] rounded-full bg-white shadow-md ring-1 ring-black/5 max-sm:h-7.75"
+                      : "size-1.25 rounded-full",
+                    index < shown && "bg-white/80 dark:bg-black/40",
+                    index > shown && "bg-muted-foreground/45",
+                  )}
                 />
               ))}
             </div>
             <input
               type="range"
-              aria-label="모델 프리셋"
-              aria-valuetext={`${row.title} ${MODEL_PRESET_LEVEL_LABEL[row.option.value]}`}
+              aria-label={gt`Model preset`}
+              aria-valuetext={`${row.title} ${m(MODEL_PRESET_LEVEL_LABEL[row.option.value]!)}`}
               min={0}
               max={LAST}
               value={shown}
               autoFocus
+              className="absolute inset-0 m-0 size-full cursor-grab appearance-none opacity-0 active:cursor-grabbing [&::-webkit-slider-thumb]:h-7 [&::-webkit-slider-thumb]:w-[14.2857%] [&::-webkit-slider-thumb]:appearance-none"
               onChange={(event) => setShown(Number(event.currentTarget.value))}
               onPointerUp={(event) => choose(Number(event.currentTarget.value))}
               onKeyUp={(event) => {
-                if (["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown", "Home", "End", "PageUp", "PageDown"].includes(event.key))
-                  choose(Number(event.currentTarget.value));
+                if (RAIL_KEYS.has(event.key)) choose(Number(event.currentTarget.value));
               }}
               onKeyDown={(event) => {
                 if (event.key === "Enter") choose(Number(event.currentTarget.value));
               }}
             />
           </div>
-          <footer>
+          <div className="grid grid-cols-7 text-center text-2xs leading-4 text-muted-foreground max-sm:text-3xs">
             {MODEL_PRESETS.map((preset, index) => (
               <button
-                key={index}
+                key={`${preset.model}:${preset.option.value}`}
                 type="button"
                 disabled={!entries[index]}
-                className={cn(index === shown && "mp-active")}
+                className={cn(
+                  "whitespace-nowrap enabled:hover:font-semibold enabled:hover:text-(--preset-active) disabled:cursor-not-allowed disabled:opacity-35",
+                  index === shown && "font-semibold text-(--preset-active)",
+                )}
                 onClick={() => choose(index)}
               >
                 {preset.short}
                 <br />
-                {MODEL_PRESET_LEVEL_LABEL[preset.option.value]}
+                {m(MODEL_PRESET_LEVEL_LABEL[preset.option.value]!)}
               </button>
             ))}
-          </footer>
+          </div>
         </div>
       </PopoverPopup>
     </Popover>

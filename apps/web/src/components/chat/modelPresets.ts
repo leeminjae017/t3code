@@ -1,4 +1,9 @@
-import type { ModelSelection, ProviderInstanceId, ProviderOptionSelection } from "@t3tools/contracts";
+import { type Msg, msg } from "gt-react";
+import type {
+  ModelSelection,
+  ProviderInstanceId,
+  ProviderOptionSelection,
+} from "@t3tools/contracts";
 
 /** The one option a preset sets, such as `effort: high`. */
 export interface ModelPresetOption {
@@ -21,10 +26,10 @@ export interface ModelPreset {
 
 /** Rail groups, left to right. `span` counts presets. */
 export const MODEL_PRESET_GROUPS = [
-  { label: "Codex", span: 1 },
-  { label: "Antigravity", span: 2 },
-  { label: "Claude Code", span: 2 },
-  { label: "Codex", span: 2 },
+  { id: "luna", label: "Codex", span: 1 },
+  { id: "gemini", label: "Antigravity", span: 2 },
+  { id: "opus", label: "Claude Code", span: 2 },
+  { id: "astra", label: "Codex", span: 2 },
 ] as const;
 
 const preset = (
@@ -39,18 +44,35 @@ const preset = (
 
 export const MODEL_PRESETS: ReadonlyArray<ModelPreset> = [
   preset("codex", "gpt-6-luna", "reasoningEffort", "low", "6 Luna", "Luna", "openai"),
-  preset("antigravity", "gemini-4-hydrogen", "thought_level", "medium", "4 Hydrogen", "Hydrogen", "antigravity"),
-  preset("antigravity", "gemini-4-neon", "thought_level", "medium", "4 Neon", "Neon", "antigravity"),
+  preset(
+    "antigravity",
+    "gemini-4-hydrogen",
+    "thought_level",
+    "medium",
+    "4 Hydrogen",
+    "Hydrogen",
+    "antigravity",
+  ),
+  preset(
+    "antigravity",
+    "gemini-4-neon",
+    "thought_level",
+    "medium",
+    "4 Neon",
+    "Neon",
+    "antigravity",
+  ),
   preset("claudeAgent", "claude-opus-5-5", "effort", "medium", "Opus 5.5", "Opus", "claude"),
   preset("claudeAgent", "claude-opus-5-5", "effort", "high", "Opus 5.5", "Opus", "claude"),
   preset("codex", "gpt-6.3-astra", "reasoningEffort", "low", "6.3 Astra", "Astra", "openai"),
   preset("codex", "gpt-6.3-astra", "reasoningEffort", "medium", "6.3 Astra", "Astra", "openai"),
 ];
 
-export const MODEL_PRESET_LEVEL_LABEL: Record<string, string> = {
-  low: "낮음",
-  medium: "보통",
-  high: "높음",
+/** Effort levels the presets use, translated where they render. */
+export const MODEL_PRESET_LEVEL_LABEL: Record<string, string | Msg> = {
+  low: msg({ context: "reasoning effort level" })`Low`,
+  medium: msg({ context: "reasoning effort level" })`Medium`,
+  high: msg({ context: "reasoning effort level" })`High`,
 };
 
 export function modelPresetGroupIndex(index: number): number {
