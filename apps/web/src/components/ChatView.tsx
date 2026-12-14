@@ -404,7 +404,7 @@ import { useIncrementalTimelineEntries } from "../hooks/useIncrementalTimelineEn
 import { useRightPanelSurfaceClose } from "../hooks/useRightPanelSurfaceClose";
 import { ComposerBannerStack, type ComposerBannerStackItem } from "./chat/ComposerBannerStack";
 import { modelFallbackBannerItem } from "./chat/ComposerUsageLimits";
-import { ComposerUsageRings } from "./chat/ComposerUsageRings";
+import { ComposerUsageRings, useHasUsageRings } from "./chat/ComposerUsageRings";
 import { ComposerSurface } from "./chat/ComposerSurface";
 import { resolveThreadSyncPhase } from "../threadSync";
 import { hasAvailableCompactionProvider } from "./chat/compaction.logic";
@@ -2159,6 +2159,15 @@ export default function ChatView(props: ChatViewProps) {
       isGitRepo,
       showEnvironmentIndicator: showComposerEnvironmentIndicator,
     });
+  const usageRingsInput = {
+    providerInstanceId: activeProviderInstanceId,
+    model: activeUsageModel,
+    providers: providerStatuses,
+    sources: serverConfig?.usageLimitSources ?? EMPTY_USAGE_LIMIT_SOURCES,
+  };
+  // Threads that hide the strip still get the rings, on a row of their own.
+  const hasUsageRings = useHasUsageRings(usageRingsInput);
+  const showUsageRingsRow = !embedded && !showComposerContextStrip && hasUsageRings;
   const terminalShortcutLabelOptions = {
     context: {
       terminalFocus: true,
@@ -4288,7 +4297,9 @@ export default function ChatView(props: ChatViewProps) {
                   >
                     <ChildThreadApprovals threadRef={activeThreadRef} />
                     <div className="relative">
-                      <ComposerSurface.Shell contextRow={showComposerContextStrip}>
+                      <ComposerSurface.Shell
+                        contextRow={showComposerContextStrip || showUsageRingsRow}
+                      >
                         <ComposerSurface.Host
                           inert={queuedRunEdit.isSaving}
                           aria-busy={queuedRunEdit.isSaving}
@@ -4437,19 +4448,6 @@ export default function ChatView(props: ChatViewProps) {
                                   (activeThreadShell ?? activeThread)?.pullRequests
                                 }
                                 onComposerOverlayHeightChange={publishComposerOverlayHeightStable}
-                                usageRings={
-                                  showComposerContextStrip ? undefined : (
-                                    <ComposerUsageRings
-                                      compact
-                                      providerInstanceId={activeProviderInstanceId}
-                                      model={activeUsageModel}
-                                      providers={providerStatuses}
-                                      sources={
-                                        serverConfig?.usageLimitSources ?? EMPTY_USAGE_LIMIT_SOURCES
-                                      }
-                                    />
-                                  )
-                                }
                                 permissionsShownInStrip={
                                   showComposerContextStrip && !isServerThread
                                 }
@@ -4553,16 +4551,7 @@ export default function ChatView(props: ChatViewProps) {
                                       : undefined
                                   }
                                   availableEnvironments={logicalProjectEnvironments}
-                                  usage={
-                                    <ComposerUsageRings
-                                      providerInstanceId={activeProviderInstanceId}
-                                      model={activeUsageModel}
-                                      providers={providerStatuses}
-                                      sources={
-                                        serverConfig?.usageLimitSources ?? EMPTY_USAGE_LIMIT_SOURCES
-                                      }
-                                    />
-                                  }
+                                  usage={<ComposerUsageRings {...usageRingsInput} />}
                                   {...(isServerThread
                                     ? {}
                                     : {
@@ -4586,6 +4575,13 @@ export default function ChatView(props: ChatViewProps) {
                                         ),
                                       })}
                                 />
+                              </div>
+                            )}
+                            {showUsageRingsRow && (
+                              <div className="pointer-events-auto">
+                                <ComposerSurface.ContextStrip className="justify-end gap-1 text-xs font-normal text-foreground/70 dark:text-muted-foreground">
+                                  <ComposerUsageRings {...usageRingsInput} />
+                                </ComposerSurface.ContextStrip>
                               </div>
                             )}
                           </div>
