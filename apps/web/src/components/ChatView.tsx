@@ -2159,9 +2159,11 @@ export default function ChatView(props: ChatViewProps) {
       isGitRepo,
       showEnvironmentIndicator: showComposerEnvironmentIndicator,
     });
+  // The rings follow the model shown in the composer, even while a handoff to it is pending.
+  const ringsSelection = composerModelSelectionApplies ? composerSelectedModelSelection : null;
   const usageRingsInput = {
-    providerInstanceId: activeProviderInstanceId,
-    model: activeUsageModel,
+    providerInstanceId: ringsSelection?.instanceId ?? activeProviderInstanceId,
+    model: ringsSelection ? ringsSelection.model : activeUsageModel,
     providers: providerStatuses,
     sources: serverConfig?.usageLimitSources ?? EMPTY_USAGE_LIMIT_SOURCES,
   };
