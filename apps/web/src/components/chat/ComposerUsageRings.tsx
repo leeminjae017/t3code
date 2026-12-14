@@ -199,6 +199,8 @@ export function ComposerUsageRings(props: {
   readonly model: string | null;
   readonly providers: readonly ServerProvider[];
   readonly sources: UsageLimitSourceSnapshots;
+  /** Rings only, without labels or the push to the far end, for the composer footer. */
+  readonly compact?: boolean;
 }) {
   const gt = useGT();
   const messages = useMessages();
@@ -235,7 +237,9 @@ export function ComposerUsageRings(props: {
         render={
           <ComposerControl
             size="xs"
-            className="ms-auto min-w-0 shrink-0 gap-2.5"
+            className={
+              props.compact ? "min-w-0 shrink-0 gap-1.5" : "ms-auto min-w-0 shrink-0 gap-2.5"
+            }
             aria-label={
               sessionUsed !== null && weeklyUsed !== null
                 ? gt`Usage: ${{ session: sessionUsed }}% of 5 hours, ${{ weekly: weeklyUsed }}% of the week`
@@ -249,17 +253,21 @@ export function ComposerUsageRings(props: {
       >
         {session ? (
           <span className="flex items-center gap-1.25">
-            <ComposerContextLabel>
-              <T context="a 5-hour usage limit window">5h</T>
-            </ComposerContextLabel>
+            {props.compact ? null : (
+              <ComposerContextLabel>
+                <T context="a 5-hour usage limit window">5h</T>
+              </ComposerContextLabel>
+            )}
             <Ring window={session} now={now} />
           </span>
         ) : null}
         {weekly ? (
           <span className="flex items-center gap-1.25">
-            <ComposerContextLabel>
-              <T context="a weekly usage limit window">Weekly</T>
-            </ComposerContextLabel>
+            {props.compact ? null : (
+              <ComposerContextLabel>
+                <T context="a weekly usage limit window">Weekly</T>
+              </ComposerContextLabel>
+            )}
             <Ring window={weekly} now={now} />
           </span>
         ) : null}

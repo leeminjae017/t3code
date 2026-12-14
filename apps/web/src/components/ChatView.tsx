@@ -4437,6 +4437,19 @@ export default function ChatView(props: ChatViewProps) {
                                   (activeThreadShell ?? activeThread)?.pullRequests
                                 }
                                 onComposerOverlayHeightChange={publishComposerOverlayHeightStable}
+                                usageRings={
+                                  showComposerContextStrip ? undefined : (
+                                    <ComposerUsageRings
+                                      compact
+                                      providerInstanceId={activeProviderInstanceId}
+                                      model={activeUsageModel}
+                                      providers={providerStatuses}
+                                      sources={
+                                        serverConfig?.usageLimitSources ?? EMPTY_USAGE_LIMIT_SOURCES
+                                      }
+                                    />
+                                  )
+                                }
                                 permissionsShownInStrip={
                                   showComposerContextStrip && !isServerThread
                                 }
